@@ -1,0 +1,58 @@
+# Ambiente Virtual Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Arquivos compilados Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Dependências pip
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Variáveis de Ambiente
+.env
+.env.local
+.env.*.local
+
+# IDE e Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+thumbs.db
+
+# Arquivos Temporários
+temp_audio.*
+*.tmp
+*.log
+
+# Modelos Whisper (podem ser grandes)
+models/
+*.pt
+
+# Node (caso use npm no frontend)
+node_modules/
+package-lock.json
+
+# Teste
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+*.bak
+
+# Cache
+.cache/

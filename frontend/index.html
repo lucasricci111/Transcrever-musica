@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lyric Transcriber Pro</title>
+    <style>
+        :root {
+            --primary: #8257e5;
+            --bg: #09090a;
+            --card-bg: #121214;
+            --text: #e1e1e6;
+            --success: #00ff41;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid #29292e;
+        }
+        h1 { font-size: 24px; margin-bottom: 8px; color: var(--primary); }
+        .upload-area {
+            border: 2px dashed #29292e;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:disabled { opacity: 0.5; }
+        #resultContainer {
+            margin-top: 30px;
+            display: none;
+            text-align: left;
+        }
+        #resultText {
+            background: #000;
+            color: var(--success);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            border: 1px solid var(--success);
+            white-space: pre-wrap;
+        }
+        .loading-spinner { display: none; margin-top: 20px; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Transcritor IA 🎵</h1>
+    <p style="color: #8d8d99;">Converta áudios e traduza automaticamente.</p>
+
+    <div class="upload-area">
+        <input type="file" id="audioFile" accept="audio/*">
+    </div>
+
+    <button id="btnTranscrever">GERAR TRANSCRIÇÃO</button>
+    <div id="loading" class="loading-spinner">✨ A IA está ouvindo e traduzindo...</div>
+
+    <div id="resultContainer">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span>Resultado:</span>
+            <button id="btnCopiar" style="width: auto; padding: 4px 10px; font-size: 12px; background: transparent; border: 1px solid var(--primary); color: var(--primary);">Copiar</button>
+        </div>
+        <div id="resultText"></div>
+    </div>
+</div>
+
+<script>
+    window.onload = () => {
+        const btn = document.getElementById('btnTranscrever');
+        const resultText = document.getElementById('resultText');
+        const resultContainer = document.getElementById('resultContainer');
+        const loading = document.getElementById('loading');
+
+        btn.onclick = async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('audioFile');
+            if (fileInput.files.length === 0) return alert("Selecione um arquivo!");
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            btn.disabled = true;
+            btn.innerText = "IA TRABALHANDO...";
+            loading.style.display = "block";
+            resultContainer.style.display = "none";
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/transcribe", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.lyrics) {
+                    resultText.innerHTML = `
+                        <div style="margin-bottom:15px; border-bottom:1px solid #29292e; padding-bottom:10px;">
+                            <strong style="color: #8257e5">🇧🇷 ORIGINAL:</strong><br>${data.lyrics}
+                        </div>
+                        <div>
+                            <strong style="color: #8257e5">🇺🇸 ENGLISH:</strong><br>
+                            <span style="color: #ccc; font-style: italic;">${data.translation}</span>
+                        </div>
+                    `;
+                    resultContainer.style.display = "block";
+                }
+            } catch (error) {
+                alert("Erro: " + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "GERAR TRANSCRIÇÃO";
+                loading.style.display = "none";
+            }
+        };
+
+        document.getElementById('btnCopiar').onclick = () => {
+            navigator.clipboard.writeText(resultText.innerText);
+            alert("Texto copiado!");
+        };
+    };
+</script>
+
+</body>
+</html>
